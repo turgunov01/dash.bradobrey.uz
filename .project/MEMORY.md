@@ -107,6 +107,12 @@
 
 - Make requested project changes in the local repositories and push Git changes when requested/appropriate. Do not deploy, pull/overlay source on production, build there, restart production processes, or otherwise modify production until the owner explicitly authorizes a production deployment in that request.
 
+# Production deployment layout (verified 2026-11-26)
+
+- Dashboard runs from `/var/www/dash.bradobrey.uz` under PM2 app `bradobrey-dashboard` (`.output/server/index.mjs`). Access from the owner's Windows machine is key-based: `ssh -i $HOME\.ssh\bradobrey_prod root@<prod host>` (no secrets recorded here).
+- The production checkout is NOT on `master`: it runs branch `chore/ui-and-hardening` with HEAD `ba1c944`, which already contains all of `master` (through `7cdf7d9`) plus kiosk/UI work (`origin/chore/ui-and-hardening`) and platform/multi-company commits from `origin/feat/bradobrey-platform-admin`. Deploying plain `master` there would roll those features back.
+- Before any deploy, compare the requested commits with production HEAD (`git merge-base --is-ancestor <commit> HEAD`) and decide which branch is the release branch; do not reset production to `master` without owner approval.
+
 # Statistics audit (2026-10-19)
 
 - Statistics history requests are date-scoped to the selected dashboard period and loaded through bounded `limit/offset` pages; `all=true` must not be used for dashboard analytics.
